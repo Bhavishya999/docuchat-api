@@ -44,7 +44,7 @@ export function addChunks(chunks: Chunk[]): void {
 }
 
 export function addDocument(doc: Document): void {
-  documents.set(doc.id, doc);
+  documents.set(doc.id, { ...doc });
 }
 
 export function listDocuments(): Document[] {

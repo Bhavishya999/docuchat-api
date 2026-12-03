@@ -22,6 +22,7 @@ export async function indexDocument(
   documentId: string,
   documentName: string,
   text: string,
+  size: number,
 ): Promise<number> {
   const rawChunks = chunkText(text);
 
@@ -32,7 +33,14 @@ export async function indexDocument(
     content,
   }));
 
-  addDocument({ id: documentId, name: documentName });
+  addDocument({
+    id: documentId,
+    name: documentName,
+    size,
+    createdAt: new Date().toISOString(),
+    chunks: chunks.length,
+    status: 'COMPLETED',
+  });
   addChunks(chunks);
   return chunks.length;
 }

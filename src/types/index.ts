@@ -8,6 +8,10 @@ export interface Chunk {
 export interface Document {
   id: string;
   name: string;
+  size: number;
+  createdAt: string;
+  chunks: number;
+  status: 'COMPLETED';
 }
 
 export interface ChatSource {

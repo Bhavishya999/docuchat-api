@@ -39,7 +39,7 @@ upload.post('/', async (c) => {
     }
 
     const documentId = uuidv4();
-    const chunkCount = await indexDocument(documentId, file.name, text);
+    const chunkCount = await indexDocument(documentId, file.name, text, file.size);
 
     return c.json<UploadResponse>({ documentId, documentName: file.name, chunks: chunkCount }, 201);
   } catch (err) {
