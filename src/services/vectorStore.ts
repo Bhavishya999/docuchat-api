@@ -1,8 +1,7 @@
 import type { Chunk, Document } from '../types/index.js';
 
-// BM25 parameters
 const K1 = 1.5;
-const B = 0.75;
+const B  = 0.75;
 
 const store: Chunk[] = [];
 const documents: Map<string, Document> = new Map();
@@ -21,7 +20,13 @@ function termFrequencies(tokens: string[]): Map<string, number> {
   return tf;
 }
 
-function bm25Score(query: string, chunk: Chunk, avgLen: number, totalDocs: number, df: Map<string, number>): number {
+function bm25Score(
+  query: string,
+  chunk: Chunk,
+  avgLen: number,
+  totalDocs: number,
+  df: Map<string, number>,
+): number {
   const qTokens = tokenize(query);
   const cTokens = tokenize(chunk.content);
   const tf = termFrequencies(cTokens);
@@ -51,10 +56,20 @@ export function listDocuments(): Document[] {
   return Array.from(documents.values());
 }
 
+/**
+ * Returns an existing document that matches both name and size, used for
+ * duplicate-upload detection before accepting a new file.
+ */
+export function findByNameAndSize(name: string, size: number): Document | undefined {
+  for (const doc of documents.values()) {
+    if (doc.name === name && doc.size === size) return doc;
+  }
+  return undefined;
+}
+
 export function similaritySearch(query: string, topK = 5): Chunk[] {
   if (store.length === 0) return [];
 
-  // Build document frequency map across all chunks
   const df = new Map<string, number>();
   for (const chunk of store) {
     const unique = new Set(tokenize(chunk.content));
@@ -73,8 +88,7 @@ export function similaritySearch(query: string, topK = 5): Chunk[] {
 }
 
 export function removeDocument(documentId: string): boolean {
-  const docExists = documents.has(documentId);
-  if (!docExists) return false;
+  if (!documents.has(documentId)) return false;
   documents.delete(documentId);
   for (let i = store.length - 1; i >= 0; i--) {
     if (store[i].documentId === documentId) store.splice(i, 1);
